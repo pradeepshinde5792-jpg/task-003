@@ -1,0 +1,664 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Quiz Game</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #101a36, #253b70);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.quiz-container {
+    background: white;
+    width: 100%;
+    max-width: 650px;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+h1 {
+    text-align: center;
+    color: #172b55;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #666;
+    margin-bottom: 25px;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    color: #444;
+    font-weight: bold;
+}
+
+.progress-bar {
+    height: 9px;
+    background: #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.progress {
+    height: 100%;
+    width: 0%;
+    background: #4169e1;
+    transition: width 0.3s;
+}
+
+.question {
+    font-size: 21px;
+    font-weight: bold;
+    color: #172b55;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.question-type {
+    display: inline-block;
+    background: #e9efff;
+    color: #3155b8;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 2px solid #ddd;
+    border-radius: 9px;
+    padding: 14px;
+    cursor: pointer;
+    color: #222;
+    background: #fff;
+    font-size: 16px;
+    transition: 0.2s;
+}
+
+.option:hover {
+    border-color: #4169e1;
+    background: #f2f5ff;
+}
+
+.option input {
+    width: 18px;
+    height: 18px;
+    accent-color: #4169e1;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.option.selected {
+    border-color: #4169e1;
+    background: #edf2ff;
+}
+
+.fill-input {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    outline: none;
+}
+
+.fill-input:focus {
+    border-color: #4169e1;
+}
+
+.feedback {
+    margin-top: 18px;
+    font-weight: bold;
+    line-height: 1.5;
+}
+
+.correct {
+    color: green;
+}
+
+.wrong {
+    color: #d62828;
+}
+
+.buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+button {
+    flex: 1;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    background: #4169e1;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #2549b5;
+}
+
+button:disabled {
+    background: #aaa;
+    cursor: not-allowed;
+}
+
+#result {
+    display: none;
+    text-align: center;
+}
+
+#result h2 {
+    color: #172b55;
+    margin-bottom: 20px;
+}
+
+.score {
+    font-size: 28px;
+    font-weight: bold;
+    color: #4169e1;
+    margin: 15px;
+}
+
+.result-details {
+    line-height: 2;
+    color: #444;
+    margin-bottom: 15px;
+}
+
+.review {
+    text-align: left;
+    margin-top: 20px;
+}
+
+.review-item {
+    padding: 12px;
+    margin: 10px 0;
+    background: #f3f5fa;
+    border-radius: 8px;
+    line-height: 1.5;
+}
+
+.hidden {
+    display: none !important;
+}
+
+@media (max-width: 500px) {
+    .quiz-container {
+        padding: 20px;
+    }
+
+    .question {
+        font-size: 18px;
+    }
+
+    .option {
+        font-size: 14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-container">
+
+    <div id="quiz">
+        <h1>Interactive Quiz Game</h1>
+        <p class="subtitle">Test your knowledge and improve your skills!</p>
+
+        <div class="progress-info">
+            <span id="question-number">Question 1</span>
+            <span id="question-count">Total: 8</span>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <span class="question-type" id="question-type"></span>
+
+        <div class="question" id="question"></div>
+
+        <div class="options" id="options"></div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <div class="buttons">
+            <button id="submit-btn" type="button">Submit Answer</button>
+            <button id="next-btn" type="button" disabled>Next Question</button>
+        </div>
+    </div>
+
+    <div id="result">
+        <h2>Quiz Completed!</h2>
+
+        <div class="score" id="final-score"></div>
+
+        <div class="result-details">
+            <p id="percentage"></p>
+            <p id="correct-count"></p>
+            <p id="wrong-count"></p>
+            <p id="performance"></p>
+        </div>
+
+        <div class="review">
+            <h3>Answer Review</h3>
+            <div id="review-list"></div>
+        </div>
+
+        <button type="button" onclick="restartQuiz()">Play Again</button>
+    </div>
+
+</div>
+
+<script>
+
+// QUESTION DATA
+const questions = [
+
+    {
+        type: "single",
+        question: "Which language is used to create the structure of a web page?",
+        options: ["HTML", "CSS", "JavaScript", "Python"],
+        answer: "HTML"
+    },
+
+    {
+        type: "single",
+        question: "Which language is used to style a web page?",
+        options: ["Java", "CSS", "C++", "PHP"],
+        answer: "CSS"
+    },
+
+    {
+        type: "multi",
+        question: "Select all programming languages from the following:",
+        options: ["Java", "Python", "HTML", "C++"],
+        answer: ["Java", "Python", "C++"]
+    },
+
+    {
+        type: "fill",
+        question: "HTML stands for ______.",
+        answer: "HyperText Markup Language"
+    },
+
+    {
+        type: "single",
+        question: "Which language makes web pages interactive?",
+        options: ["CSS", "JavaScript", "HTML", "SQL"],
+        answer: "JavaScript"
+    },
+
+    {
+        type: "multi",
+        question: "Which of the following are used in web development?",
+        options: ["HTML", "CSS", "JavaScript", "MS Word"],
+        answer: ["HTML", "CSS", "JavaScript"]
+    },
+
+    {
+        type: "fill",
+        question: "CSS stands for ______.",
+        answer: "Cascading Style Sheets"
+    },
+
+    {
+        type: "single",
+        question: "Which symbol is used to select an HTML element by ID in CSS?",
+        options: [".", "#", "*", "&"],
+        answer: "#"
+    }
+
+];
+
+let currentQuestion = 0;
+let score = 0;
+let userAnswers = [];
+let answered = false;
+
+// GET HTML ELEMENTS
+const questionElement = document.getElementById("question");
+const optionsElement = document.getElementById("options");
+const typeElement = document.getElementById("question-type");
+const feedbackElement = document.getElementById("feedback");
+const submitButton = document.getElementById("submit-btn");
+const nextButton = document.getElementById("next-btn");
+
+// DISPLAY QUESTION
+function showQuestion() {
+
+    answered = false;
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("question-number").textContent =
+        `Question ${currentQuestion + 1}`;
+
+    document.getElementById("question-count").textContent =
+        `Total: ${questions.length}`;
+
+    document.getElementById("progress").style.width =
+        `${(currentQuestion / questions.length) * 100}%`;
+
+    questionElement.textContent = q.question;
+
+    typeElement.textContent =
+        q.type === "single" ? "Single Select" :
+        q.type === "multi" ? "Multi Select" :
+        "Fill in the Blanks";
+
+    optionsElement.innerHTML = "";
+    feedbackElement.textContent = "";
+
+    submitButton.disabled = false;
+    nextButton.disabled = true;
+
+    submitButton.classList.remove("hidden");
+    nextButton.textContent =
+        currentQuestion === questions.length - 1
+        ? "View Result"
+        : "Next Question";
+
+    // SINGLE SELECT AND MULTI SELECT
+    if (q.type === "single" || q.type === "multi") {
+
+        q.options.forEach((option, index) => {
+
+            const label = document.createElement("label");
+            label.className = "option";
+
+            const input = document.createElement("input");
+
+            input.type = q.type === "single" ? "radio" : "checkbox";
+            input.name = "answer";
+            input.value = option;
+
+            const span = document.createElement("span");
+            span.textContent = option;
+
+            label.appendChild(input);
+            label.appendChild(span);
+
+            input.addEventListener("change", () => {
+                label.classList.toggle("selected", input.checked);
+
+                if (q.type === "single") {
+                    document.querySelectorAll(".option").forEach(item => {
+                        item.classList.remove("selected");
+                    });
+                    if (input.checked) {
+                        label.classList.add("selected");
+                    }
+                }
+            });
+
+            optionsElement.appendChild(label);
+
+        });
+
+    }
+
+    // FILL IN THE BLANKS
+    else if (q.type === "fill") {
+
+        const input = document.createElement("input");
+
+        input.type = "text";
+        input.id = "fill-answer";
+        input.className = "fill-input";
+        input.placeholder = "Type your answer here...";
+
+        optionsElement.appendChild(input);
+
+    }
+
+}
+
+// CHECK ANSWER
+function checkAnswer() {
+
+    if (answered) return;
+
+    const q = questions[currentQuestion];
+    let userAnswer;
+
+    if (q.type === "single") {
+
+        const selected = document.querySelector(
+            'input[name="answer"]:checked'
+        );
+
+        if (!selected) {
+            alert("Please select an answer!");
+            return;
+        }
+
+        userAnswer = selected.value;
+
+    }
+
+    else if (q.type === "multi") {
+
+        const selected = document.querySelectorAll(
+            'input[name="answer"]:checked'
+        );
+
+        if (selected.length === 0) {
+            alert("Please select at least one answer!");
+            return;
+        }
+
+        userAnswer = Array.from(selected).map(item => item.value);
+
+    }
+
+    else {
+
+        const input = document.getElementById("fill-answer");
+
+        userAnswer = input.value.trim();
+
+        if (userAnswer === "") {
+            alert("Please type your answer!");
+            return;
+        }
+
+    }
+
+    userAnswers[currentQuestion] = userAnswer;
+
+    let isCorrect = false;
+
+    if (q.type === "multi") {
+
+        const correct = [...q.answer].sort();
+        const selected = [...userAnswer].sort();
+
+        isCorrect =
+            correct.length === selected.length &&
+            correct.every((answer, index) => answer === selected[index]);
+
+    }
+
+    else if (q.type === "fill") {
+
+        isCorrect =
+            userAnswer.toLowerCase() === q.answer.toLowerCase();
+
+    }
+
+    else {
+
+        isCorrect = userAnswer === q.answer;
+
+    }
+
+    if (isCorrect) {
+        score++;
+        feedbackElement.textContent = "Correct Answer! Well done!";
+        feedbackElement.className = "feedback correct";
+    } else {
+        feedbackElement.textContent =
+            "Wrong Answer! Correct answer: " +
+            (Array.isArray(q.answer) ? q.answer.join(", ") : q.answer);
+
+        feedbackElement.className = "feedback wrong";
+    }
+
+    answered = true;
+
+    // Disable answers after submission
+    optionsElement.querySelectorAll("input").forEach(input => {
+        input.disabled = true;
+    });
+
+    submitButton.disabled = true;
+    nextButton.disabled = false;
+}
+
+// NEXT QUESTION
+function nextQuestion() {
+
+    if (!answered) return;
+
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+        showQuestion();
+    } else {
+        showResult();
+    }
+
+}
+
+// SHOW FINAL RESULT
+function showResult() {
+
+    document.getElementById("quiz").classList.add("hidden");
+    document.getElementById("result").style.display = "block";
+
+    const percentage = Math.round(
+        (score / questions.length) * 100
+    );
+
+    document.getElementById("final-score").textContent =
+        `${score} / ${questions.length}`;
+
+    document.getElementById("percentage").textContent =
+        `Percentage: ${percentage}%`;
+
+    document.getElementById("correct-count").textContent =
+        `Correct Answers: ${score}`;
+
+    document.getElementById("wrong-count").textContent =
+        `Wrong Answers: ${questions.length - score}`;
+
+    let message;
+
+    if (percentage >= 80) {
+        message = "Excellent! Outstanding performance!";
+    } else if (percentage >= 60) {
+        message = "Very Good! Keep practicing!";
+    } else if (percentage >= 40) {
+        message = "Good effort! You can improve!";
+    } else {
+        message = "Keep learning! Practice makes perfect!";
+    }
+
+    document.getElementById("performance").textContent = message;
+
+    document.getElementById("progress").style.width = "100%";
+
+    // ANSWER REVIEW
+    const reviewList = document.getElementById("review-list");
+    reviewList.innerHTML = "";
+
+    questions.forEach((q, index) => {
+
+        const item = document.createElement("div");
+        item.className = "review-item";
+
+        const userAnswer = userAnswers[index];
+
+        const displayAnswer = Array.isArray(userAnswer)
+            ? userAnswer.join(", ")
+            : userAnswer || "Not answered";
+
+        const correctAnswer = Array.isArray(q.answer)
+            ? q.answer.join(", ")
+            : q.answer;
+
+        item.innerHTML = `
+            <strong>Q${index + 1}: ${q.question}</strong><br>
+            Your Answer: ${displayAnswer}<br>
+            Correct Answer: ${correctAnswer}
+        `;
+
+        reviewList.appendChild(item);
+
+    });
+
+}
+
+// RESTART QUIZ
+function restartQuiz() {
+
+    currentQuestion = 0;
+    score = 0;
+    userAnswers = [];
+    answered = false;
+
+    document.getElementById("result").style.display = "none";
+    document.getElementById("quiz").classList.remove("hidden");
+
+    showQuestion();
+
+}
+
+// BUTTON EVENTS
+submitButton.addEventListener("click", checkAnswer);
+nextButton.addEventListener("click", nextQuestion);
+
+// START QUIZ
+showQuestion();
+
+</script>
+
+</body>
+</html>
